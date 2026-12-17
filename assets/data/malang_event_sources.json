@@ -1,0 +1,26 @@
+[
+  {
+    "name": "Malang Creative Center",
+    "category": "Workshop, seminar, festival",
+    "url": "https://mcc.malangkota.go.id/event/event",
+    "description": "Periksa agenda kegiatan dan program di Malang Creative Center. Pastikan status acara dan ketentuan peserta sebelum datang."
+  },
+  {
+    "name": "Portal Event Universitas Negeri Malang",
+    "category": "Lomba, seminar, pelatihan",
+    "url": "https://event.um.ac.id/",
+    "description": "Sumber informasi kegiatan akademik dan kemahasiswaan yang dipublikasikan melalui portal event kampus."
+  },
+  {
+    "name": "Malang Mbois",
+    "category": "Kegiatan kota",
+    "url": "https://malangmbois.malangkota.go.id/",
+    "description": "Portal layanan dan informasi Pemerintah Kota Malang. Periksa bagian event atau agenda yang tersedia."
+  },
+  {
+    "name": "Infokonser Malang",
+    "category": "Konser dan festival musik",
+    "url": "https://infokonser.id/konser/kota/kota-malang",
+    "description": "Sumber tambahan untuk menemukan informasi konser. Konfirmasi kembali detail tiket dan jadwal kepada penyelenggara."
+  }
+]

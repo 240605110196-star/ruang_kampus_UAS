@@ -1,0 +1,80 @@
+rules_version = '2';
+
+// Aturan keamanan Cloud Firestore untuk RuangKampus.
+// Salin seluruh isi file ini ke Firebase Console > Firestore Database > Rules, lalu Publish.
+//
+// Prinsip:
+// - Data pribadi HANYA bisa dibaca/ditulis/dihapus oleh pemilik UID yang sama.
+// - ID dokumen profil = UID Firebase Authentication (bukan email).
+// - Data umum (public_events) bisa dibaca semua pengguna yang login, tetapi hanya
+//   administrator (custom claim "admin": true, diberikan lewat Firebase Admin SDK)
+//   yang boleh menulis. Pemeriksaan role dilakukan DI SERVER, bukan di tampilan Flutter.
+// - Semua jalur lain ditolak.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function isAdmin() {
+      return signedIn() && request.auth.token.get('admin', false) == true;
+    }
+
+    function validProfile(d) {
+      return d.keys().hasOnly([
+               'displayName', 'email', 'faculty', 'studyProgram', 'semester', 'entryYear',
+               'interests', 'photoUrl', 'photoData', 'createdAt', 'updatedAt',
+               'notificationPreferences'
+             ])
+          && d.displayName is string && d.displayName.size() >= 1 && d.displayName.size() <= 60
+          && d.email is string && d.email.size() <= 254
+          && d.get('faculty', '') is string && d.get('faculty', '').size() <= 120
+          && d.get('studyProgram', '') is string && d.get('studyProgram', '').size() <= 120
+          && (d.get('semester', null) == null || d.get('semester', null) is int)
+          && (d.get('entryYear', null) == null || d.get('entryYear', null) is int)
+          && d.get('interests', []) is list && d.get('interests', []).size() <= 20
+          && d.get('photoUrl', '') is string && d.get('photoUrl', '').size() <= 500
+          && d.get('photoData', '') is string && d.get('photoData', '').size() <= 250000;
+    }
+
+    // ---- Data pribadi per akun: users/{uid}/... ----
+    match /users/{uid} {
+      allow read: if isOwner(uid);
+      allow create, update: if isOwner(uid) && validProfile(request.resource.data);
+      allow delete: if isOwner(uid);
+
+      match /courses/{docId} {
+        allow read, write: if isOwner(uid);
+      }
+      match /tasks/{docId} {
+        allow read, write: if isOwner(uid);
+      }
+      match /agendas/{docId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && request.resource.data.get('ownerUid', uid) == uid;
+      }
+      match /saved_events/{docId} {
+        allow read, write: if isOwner(uid);
+      }
+      match /custom_holidays/{docId} {
+        allow read, write: if isOwner(uid);
+      }
+    }
+
+    // ---- Data umum (event kampus yang sudah diverifikasi) ----
+    match /public_events/{eventId} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
+    // ---- Selain itu: ditolak ----
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
